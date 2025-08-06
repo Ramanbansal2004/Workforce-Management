@@ -1,0 +1,54 @@
+//To create staff Id
+http://localhost:8080/tasks/staff?name=Chaman
+http://localhost:8080/tasks/staff?name=Alice
+http://localhost:8080/tasks/staff?name=Bob
+
+// To assign Task 
+POST /tasks
+{
+  "title": "Call customer ABC",
+  "staffId": 1,
+  "priority": "HIGH",
+  "startDate": "2025-08-05",
+  "dueDate": "2025-08-10"
+}
+POST /tasks
+{
+  "title": "Update shipment status",
+  "staffId": 2,
+  "priority": "MEDIUM",
+  "startDate": "2025-08-05",
+  "dueDate": "2025-08-06"
+}
+Fetch Tasks for Staff (date range)
+GET /tasks/staff/1?from=2025-08-01&to=2025-08-31
+
+Reassign Task by Reference (tests duplicate bug fix)
+POST /tasks/1/reassign?newStaffId=2&assignByRef=true
+
+Fetch Tasks for Alice and Bob again
+GET /tasks/staff/1?from=2025-08-01&to=2025-08-31
+GET /tasks/staff/2?from=2025-08-01&to=2025-08-31
+
+Fetch Tasks for Date, With/Without Smart View
+GET /tasks/staff/1?from=2025-08-05&to=2025-08-05
+GET /tasks/staff/1?from=2025-08-05&to=2025-08-05&smart=true
+
+PATCH /tasks/4/priority?actorStaffId=2
+{ "priority": "HIGH" }
+
+Fetch By Priority
+GET /tasks/priority/HIGH
+
+Add Comments
+POST /tasks/4/comments
+{
+  "staffId": 2,
+  "text": "Updated shipment details."
+}
+
+Fetch Detailed Task (shows activity + comments)
+GET /tasks/4
+
+Fetch Tasks for Staff After Completion
+GET /tasks/staff/2?from=2025-08-01&to=2025-08-31
