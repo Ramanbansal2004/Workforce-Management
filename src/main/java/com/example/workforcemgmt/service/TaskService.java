@@ -53,19 +53,19 @@ public class TaskService {
 
     public List<Task> getTasksOfStaff(Long staffId, LocalDate from, LocalDate to, boolean smartDailyView) {
         return tasks.values().stream()
-                .filter(task -> ((!smartDailyView && task.getStaffId().equals(staffId) &&
-                        !task.getStartDate().isBefore(from) && !task.getStartDate().isAfter(to))
-                        ||
-                        // Smart View: show active tasks started in range OR tasks started before that
-                        // are still open
-                        (smartDailyView && task.getStaffId().equals(staffId)
-                                && ((task.getStatus().equals(Status.ACTIVE)
-                                        && !task.getStartDate().isBefore(from)
-                                        && !task.getStartDate().isAfter(to))
-                                        ||
-                                        (task.getStatus().equals(Status.ACTIVE)
-                                                && task.getStartDate().isBefore(from)
-                                                && task.getDueDate().compareTo(to) >= 0)))))
+                .filter(task -> !task.getStatus().equals(Status.CANCELLED) &&
+                        ((!smartDailyView && task.getStaffId().equals(staffId) &&
+                                !task.getStartDate().isBefore(from) && !task.getStartDate().isAfter(to))
+                                ||
+                                // Smart View: show active tasks started in range OR tasks started before that
+                                // are still open
+                                (smartDailyView && task.getStaffId().equals(staffId)
+                                        && ((task.getStatus().equals(Status.ACTIVE)
+                                                && !task.getStartDate().isBefore(from)
+                                                && !task.getStartDate().isAfter(to)) ||
+                                                (task.getStatus().equals(Status.ACTIVE)
+                                                        && task.getStartDate().isBefore(from)
+                                                        && task.getDueDate().compareTo(to) >= 0)))))
                 .collect(Collectors.toList());
     }
 
