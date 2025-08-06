@@ -53,19 +53,19 @@ public class TaskService {
 
     public List<Task> getTasksOfStaff(Long staffId, LocalDate from, LocalDate to, boolean smartDailyView) {
         return tasks.values().stream()
-                .filter(task -> !task.getStatus().equals(Status.CANCELLED) &&
-                        ((!smartDailyView && task.getStaffId().equals(staffId) &&
-                                !task.getStartDate().isBefore(from) && !task.getStartDate().isAfter(to))
-                                ||
-                                // Smart View: show active tasks started in range OR tasks started before that
-                                // are still open
-                                (smartDailyView && task.getStaffId().equals(staffId)
-                                        && ((task.getStatus().equals(Status.ACTIVE)
-                                                && !task.getStartDate().isBefore(from)
-                                                && !task.getStartDate().isAfter(to)) ||
-                                                (task.getStatus().equals(Status.ACTIVE)
-                                                        && task.getStartDate().isBefore(from)
-                                                        && task.getDueDate().compareTo(to) >= 0)))))
+                .filter(task -> ((!smartDailyView && task.getStaffId().equals(staffId) &&
+                        !task.getStartDate().isBefore(from) && !task.getStartDate().isAfter(to))
+                        ||
+                        // Smart View: show active tasks started in range OR tasks started before that
+                        // are still open
+                        (smartDailyView && task.getStaffId().equals(staffId)
+                                && ((task.getStatus().equals(Status.ACTIVE)
+                                        && !task.getStartDate().isBefore(from)
+                                        && !task.getStartDate().isAfter(to))
+                                        ||
+                                        (task.getStatus().equals(Status.ACTIVE)
+                                                && task.getStartDate().isBefore(from)
+                                                && task.getDueDate().compareTo(to) >= 0)))))
                 .collect(Collectors.toList());
     }
 
@@ -109,60 +109,43 @@ public class TaskService {
         Task original = getTask(taskId);
         if (original == null)
             throw new IllegalArgumentException("Task not found");
-        Task copy = new Task(
-                taskIdGen.getAndIncrement(), // new id
-                original.getTitle(),
-                newStaffId,
-                original.getStatus(),
-                original.getPriority(),
-                original.getStartDate(),
-                original.getDueDate(),
-                new ArrayList<>(original.getComments()),
-                new ArrayList<>(original.getActivityHistory()));
-        copy.getActivityHistory()
-                .add(new Activity("Task reassigned to staffId " + newStaffId, LocalDateTime.now()));
-        tasks.put(copy.getId(), copy);
-        return copy;
-        // if (!assignByRef) {
-        // // Just copy to new staff, keep both tasks active
-        // Task copy = new Task(
-        // taskIdGen.getAndIncrement(), // new id
-        // original.getTitle(),
-        // newStaffId,
-        // original.getStatus(),
-        // original.getPriority(),
-        // original.getStartDate(),
-        // original.getDueDate(),
-        // new ArrayList<>(original.getComments()),
-        // new ArrayList<>(original.getActivityHistory()));
-        // copy.getActivityHistory()
-        // .add(new Activity("Task reassigned to staffId " + newStaffId,
-        // LocalDateTime.now()));
-        // tasks.put(copy.getId(), copy);
-        // return copy;
-        // } else {
-        // // Cancel old task, create new active task with same details assigned to
-        // // newStaffId
-        // original.setStatus(Status.CANCELLED);
-        // original.getActivityHistory().add(
-        // new Activity("Task cancelled due to reassignment to staffId " + newStaffId,
-        // LocalDateTime.now()));
-        // Task newTask = new Task(
-        // taskIdGen.getAndIncrement(),
-        // original.getTitle(),
-        // newStaffId,
-        // Status.ACTIVE,
-        // original.getPriority(),
-        // original.getStartDate(),
-        // original.getDueDate(),
-        // new ArrayList<>(),
-        // new ArrayList<>(List.of(new Activity(
-        // "Task created (reassigned) from taskId " + taskId + " to staffId " +
-        // newStaffId,
-        // LocalDateTime.now()))));
-        // tasks.put(newTask.getId(), newTask);
-        // return newTask;
-        // }
+        if (!assignByRef) {
+            // Just copy to new staff, keep both tasks active
+            Task copy = new Task(
+                    taskIdGen.getAndIncrement(), // new id
+                    original.getTitle(),
+                    newStaffId,
+                    original.getStatus(),
+                    original.getPriority(),
+                    original.getStartDate(),
+                    original.getDueDate(),
+                    new ArrayList<>(original.getComments()),
+                    new ArrayList<>(original.getActivityHistory()));
+            copy.getActivityHistory()
+                    .add(new Activity("Task reassigned to staffId " + newStaffId, LocalDateTime.now()));
+            tasks.put(copy.getId(), copy);
+            return copy;
+        } else {
+            // Cancel old task, create new active task with same details assigned to
+            // newStaffId
+            original.setStatus(Status.CANCELLED);
+            original.getActivityHistory().add(
+                    new Activity("Task cancelled due to reassignment to staffId " + newStaffId, LocalDateTime.now()));
+            Task newTask = new Task(
+                    taskIdGen.getAndIncrement(),
+                    original.getTitle(),
+                    newStaffId,
+                    Status.ACTIVE,
+                    original.getPriority(),
+                    original.getStartDate(),
+                    original.getDueDate(),
+                    new ArrayList<>(),
+                    new ArrayList<>(List.of(new Activity(
+                            "Task created (reassigned) from taskId " + taskId + " to staffId " + newStaffId,
+                            LocalDateTime.now()))));
+            tasks.put(newTask.getId(), newTask);
+            return newTask;
+        }
     }
 
     public void completeTask(Long taskId) {
